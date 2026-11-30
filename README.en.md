@@ -151,3 +151,7 @@ CI also runs the executable on Windows (diagnosis of `127.0.0.1`, reports, web i
 ## Licence
 
 [GPL-3.0](LICENSE).
+
+## Suite mode (Géomètre console)
+
+`jalon suite info --json` and `jalon suite run --profile <id> --out <folder> --data <folder>` implement the [suite contract v1](https://github.com/maxb1906/socle/blob/main/CONTRACT.md): no window, NDJSON events on stdout, native reports and `result.json` in `--out`, exit codes 0 to 4. This is how the [Géomètre](https://github.com/maxb1906/geometre) console drives the tool, locally or remotely. Conformance is checked in CI with the socle kit.

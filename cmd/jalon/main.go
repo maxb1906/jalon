@@ -49,6 +49,10 @@ func main() {
 		model.Version = version
 	}
 	args := os.Args[1:]
+	// Mode suite (console Géomètre) : jamais d'interface ni de pause.
+	if len(args) > 0 && args[0] == "suite" {
+		os.Exit(runSuite(args[1:]))
+	}
 	dc := doubleClicked()
 	if dc && len(args) == 0 {
 		// Double clic sous Windows : sans cible, on ouvre l'interface

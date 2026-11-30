@@ -125,3 +125,21 @@ jobs:
           & ./dist/jalon-windows-amd64.exe --data "$env:RUNNER_TEMP\jalon-gui" --gui-smoke
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path "$env:RUNNER_TEMP\jalon-gui\webview2")) { Write-Error "cache WebView2 hors de jalon-data"; exit 1 }
+
+  suite-windows:
+    name: Contrat suite (Windows, exe compilé)
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v8
+        with:
+          name: jalon-binaries
+          path: dist
+      - name: Kit de conformité de la suite (suitecheck, exécution réelle)
+        shell: pwsh
+        run: go run github.com/maxb1906/socle/cmd/suitecheck -tool jalon  -- ./dist/jalon-windows-amd64.exe

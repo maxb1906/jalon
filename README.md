@@ -150,6 +150,10 @@ La CI lance aussi l'exe sur Windows (diagnostic sur `127.0.0.1`, rapports, inter
 - Architecture : `internal/engine` (cascade + bus d'événements), `internal/gui` + `frontend/` (interface graphique Wails, Svelte 5), `internal/ui/session` (logique partagée des interfaces), `internal/probe` (env, dns, tcp, tls, http, http3, trace, captive, proxy), `internal/probe/proto` (smtp, imap, pop3, ssh, rdp, ldap, ftp, banner), `internal/verdict` (règles testées une à une), `internal/history`, `internal/report`, `internal/config`, `internal/ui/tui`, `internal/ui/web`, `internal/i18n`.
 - Cadrage et décisions : [docs/STRUCTURE.md](docs/STRUCTURE.md).
 
+## Mode suite (console Géomètre)
+
+`jalon suite info --json` et `jalon suite run --profile <id> --out <dossier> --data <dossier>` implémentent le [contrat suite v1](https://github.com/maxb1906/socle/blob/main/CONTRACT.md) : aucune fenêtre, événements NDJSON sur la sortie standard, rapports natifs et `result.json` dans `--out`, codes de sortie 0 à 4. C'est ainsi que la console [Géomètre](https://github.com/maxb1906/geometre) pilote l'outil, en local ou à distance. La conformité est vérifiée en CI par le kit du socle.
+
 ## Licence
 
 [GPL-3.0](LICENSE).
