@@ -4,15 +4,29 @@ version: 2
 project_name: jalon
 dist: dist-goreleaser
 
+before:
+  hooks:
+    # Interface graphique embarquée (frontend/dist) et ressources Windows (icône, manifeste, version).
+    - make frontend
+    - go run ./tools/winres -version {{ .Version }}
+
 builds:
   - id: jalon
     main: ./cmd/jalon
     binary: jalon
     env: [CGO_ENABLED=0]
     flags: [-trimpath]
-    ldflags: ["-s -w -X github.com/maxb1906/jalon/internal/model.Version={{ .Version }}"]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
     targets: [windows_amd64, windows_arm64, linux_amd64, linux_arm64, darwin_amd64, darwin_arm64]
     mod_timestamp: "{{ .CommitTimestamp }}"
+    overrides:
+      # Fenêtre native Wails (WebView2), voir internal/gui.
+      - goos: windows
+        goarch: amd64
+        tags: [desktop, production]
+      - goos: windows
+        goarch: arm64
+        tags: [desktop, production]
 
 archives:
   - id: jalon
@@ -39,6 +53,6 @@ release:
   prerelease: auto
   name_template: "Jalon {{ .Version }}"
   footer: |
-    **Windows** : téléchargez `jalon_{{ .Version }}_windows_amd64.zip` (ou `windows_arm64`), décompressez-le sur une clé USB et double-cliquez sur `jalon.exe` (interface web locale).
+    **Windows** : téléchargez `jalon_{{ .Version }}_windows_amd64.zip` (ou `windows_arm64`), décompressez-le sur une clé USB et double-cliquez sur `jalon.exe` (interface graphique ; sans WebView2, interface web locale).
     L'exécutable n'est pas encore signé : SmartScreen peut afficher un avertissement (« Informations complémentaires » → « Exécuter quand même ») et le Contrôle intelligent des applications de Windows 11 le bloque sans possibilité de passer outre (voir le README).
     Vérifiez l'intégrité avec `SHA256SUMS`.

@@ -38,7 +38,7 @@ func TestParseAge(t *testing.T) {
 func TestRunErrors(t *testing.T) {
 	t.Setenv("JALON_DATA", t.TempDir())
 	var out, errb bytes.Buffer
-	if c := run([]string{"--version"}, &out, &errb); c != 0 || !strings.Contains(out.String(), "jalon") {
+	if c := run([]string{"--version"}, false, &out, &errb); c != 0 || !strings.Contains(out.String(), "jalon") {
 		t.Errorf("version %d", c)
 	}
 	for _, args := range [][]string{
@@ -52,11 +52,11 @@ func TestRunErrors(t *testing.T) {
 		{"diff", "un-seul-id"},
 		{"--no-history"},
 	} {
-		if c := run(args, &out, &errb); c != exitUsage {
+		if c := run(args, false, &out, &errb); c != exitUsage {
 			t.Errorf("%v : code %d, attendu %d", args, c, exitUsage)
 		}
 	}
-	if c := run([]string{"history", "--history-dir", t.TempDir()}, &out, &errb); c != 0 {
+	if c := run([]string{"history", "--history-dir", t.TempDir()}, false, &out, &errb); c != 0 {
 		t.Errorf("history %d", c)
 	}
 }

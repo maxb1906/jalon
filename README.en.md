@@ -27,7 +27,7 @@ Output: a **verdict** first ("The local DNS returns a different IP than public r
 ## Getting started
 
 1. Download the archive for your platform from the [Releases](https://github.com/maxb1906/jalon/releases): `jalon_<version>_windows_amd64.zip` (or `windows_arm64`, `linux_*`, `darwin_*` as `.tar.gz`), and extract it, for instance to a USB stick.
-2. **On Windows, double-click `jalon.exe`**: the web interface opens in your browser (keep the console window open while you use it).
+2. **On Windows, double-click `jalon.exe`**: the graphical interface opens (without WebView2: the web interface, in your browser).
 3. Enter one or more targets, follow the cascade live, then export the report.
 
 All data lives in the `jalon-data/` folder **next to the executable**: preferences (`config.yaml`), history (`historique/`) and reports (`rapports/`). Nothing is written to the registry or to `%APPDATA%`. If that folder is not writable (read-only stick), Jalon says so and uses the system temporary folder.
@@ -48,6 +48,7 @@ jalon https://example.com
 jalon smtp://mail.example.com imaps://mail.example.com 10.0.0.5:3389
 jalon -f targets.txt --format html,md       # one target per line, # = comment
 jalon tui https://example.com               # terminal UI: cascade + live MTR
+jalon gui                                   # graphical interface (Windows; elsewhere: web UI)
 jalon web                                   # local web UI (127.0.0.1, token)
 jalon --json example.com > report.json      # JSON on standard output
 jalon --ticket example.com                  # ticket summary only
@@ -123,6 +124,8 @@ Each run is saved as JSON in `jalon-data/historique/`. It is indexed by target a
 
 ## Web interface
 
+`jalon gui` (or double-click on Windows) opens the Jalon window (Wails + WebView2): live cascade, multi-target summary, network path, history and comparison, report preview and export, ticket summary. Without the WebView2 runtime (Windows Server 2016 to 2022), the web interface opens in the browser. The WebView2 cache lives in `jalon-data\webview2`, next to the exe.
+
 `jalon web` listens on `127.0.0.1` only, on a random port, with a token in the URL and a check of the `Host` header (host and port, against DNS rebinding). Target entry, live progress (Server-Sent Events), history, comparison and export (HTML, Markdown, JSON, ticket). Every file is embedded: no CDN.
 
 ## Building
@@ -142,7 +145,7 @@ CI also runs the executable on Windows (diagnosis of `127.0.0.1`, reports, web i
 ## Contributing
 
 - Translations: `assets/i18n/fr.json` and `en.json` (same keys and same `{1}`, `{2}`… variables, checked by the tests).
-- Architecture: `internal/engine` (cascade + event bus), `internal/probe` (env, dns, tcp, tls, http, http3, trace, captive, proxy), `internal/probe/proto` (smtp, imap, pop3, ssh, rdp, ldap, ftp, banner), `internal/verdict` (rules tested one by one), `internal/history`, `internal/report`, `internal/config`, `internal/ui/tui`, `internal/ui/web`, `internal/i18n`.
+- Architecture: `internal/engine` (cascade + event bus), `internal/gui` + `frontend/` (Wails graphical interface, Svelte 5), `internal/ui/session` (shared interface logic), `internal/probe` (env, dns, tcp, tls, http, http3, trace, captive, proxy), `internal/probe/proto` (smtp, imap, pop3, ssh, rdp, ldap, ftp, banner), `internal/verdict` (rules tested one by one), `internal/history`, `internal/report`, `internal/config`, `internal/ui/tui`, `internal/ui/web`, `internal/i18n`.
 - Scope and decisions (in French): [docs/STRUCTURE.md](docs/STRUCTURE.md).
 
 ## Licence

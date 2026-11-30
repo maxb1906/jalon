@@ -31,7 +31,9 @@ jobs:
       - run: go vet ./...
       - name: go vet (GOOS=windows, GOOS=darwin)
         if: runner.os == 'Linux'
-        run: GOOS=windows go vet ./... && GOOS=darwin go vet ./...
+        run: GOOS=windows go vet -tags desktop,production ./... && GOOS=darwin go vet ./...
+      - run: go vet -tags desktop,production ./...
+        if: runner.os == 'Windows'
       - run: go test -race ./...
 
   build:
@@ -45,6 +47,11 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - run: make build-all
       - name: SHA-256
         run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
@@ -111,3 +118,10 @@ jobs:
           $r = Invoke-WebRequest -Uri $url -UseBasicParsing
           if ($r.StatusCode -ne 200 -or $r.Content -notmatch 'Jalon') { Stop-Process $p; exit 1 }
           Stop-Process $p
+      - name: Interface graphique (ouverture de la fenêtre WebView2, fermeture dès qu'elle est prête)
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          & ./dist/jalon-windows-amd64.exe --data "$env:RUNNER_TEMP\jalon-gui" --gui-smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "$env:RUNNER_TEMP\jalon-gui\webview2")) { Write-Error "cache WebView2 hors de jalon-data"; exit 1 }

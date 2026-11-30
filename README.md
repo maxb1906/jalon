@@ -27,7 +27,7 @@ En sortie : un **verdict** en tête (« Le DNS local renvoie une IP différente 
 ## Démarrage
 
 1. Téléchargez l'archive de votre plateforme depuis les [Releases](https://github.com/maxb1906/jalon/releases) : `jalon_<version>_windows_amd64.zip` (ou `windows_arm64`, `linux_*`, `darwin_*` en `.tar.gz`), et décompressez-la, par exemple sur une clé USB.
-2. **Sous Windows, double-cliquez sur `jalon.exe`** : l'interface web s'ouvre dans le navigateur (la fenêtre console doit rester ouverte pendant l'utilisation).
+2. **Sous Windows, double-cliquez sur `jalon.exe`** : l'interface graphique s'ouvre (sans WebView2 : l'interface web, dans le navigateur).
 3. Saisissez une ou plusieurs cibles, suivez la cascade en direct, puis exportez le rapport.
 
 Toutes les données sont dans le dossier `jalon-data/`, **à côté de l'exécutable** : préférences (`config.yaml`), historique (`historique/`) et rapports (`rapports/`). Rien n'est écrit dans le registre ni dans `%APPDATA%`. Si ce dossier n'est pas inscriptible (clé en lecture seule), Jalon le signale et utilise le dossier temporaire du système.
@@ -47,6 +47,7 @@ Ouvrez un terminal (PowerShell ou `cmd`) dans le dossier de l'exe :
 jalon https://exemple.be
 jalon smtp://mail.exemple.be imaps://mail.exemple.be 10.0.0.5:3389
 jalon -f cibles.txt --format html,md        # une cible par ligne, # = commentaire
+jalon gui                                   # interface graphique (Windows ; ailleurs : interface web)
 jalon tui https://exemple.be                # interface terminal : cascade + MTR live
 jalon web                                   # interface web locale (127.0.0.1, jeton)
 jalon --json exemple.be > rapport.json      # JSON sur la sortie standard
@@ -121,6 +122,10 @@ issuer:                      # émetteur des rapports
 
 Chaque diagnostic est enregistré en JSON dans `jalon-data/historique/`. Il est indexé par cible et par réseau local (passerelle + IP publique estimée), et comparé automatiquement au précédent : IP résolues, certificat, chemin réseau, latence, couche passée de OK à échec. Rien n'est jamais envoyé sur le réseau. L'ancien dossier `jalon-history/` des versions 1.0.x est déplacé automatiquement ; un historique resté dans `%APPDATA%\jalon\history` est à copier à la main dans `jalon-data\historique`.
 
+## Interface graphique
+
+`jalon gui` (ou double-clic sous Windows) ouvre la fenêtre Jalon (Wails + WebView2) : cascade en direct, synthèse multi-cible, chemin réseau, historique et comparaison, aperçu et export du rapport, résumé ticket. Sans le composant WebView2 (Windows Server 2016 à 2022), Jalon ouvre l'interface web dans le navigateur. Le cache de WebView2 est placé dans `jalon-data\webview2`, à côté de l'exe.
+
 ## Interface web
 
 `jalon web` écoute uniquement sur `127.0.0.1`, sur un port aléatoire, avec un jeton dans l'URL et un contrôle de l'en-tête `Host` (hôte et port, contre le DNS rebinding). Saisie des cibles, suivi en direct (Server-Sent Events), historique, comparaison et export (HTML, Markdown, JSON, ticket). Tous les fichiers sont embarqués : aucun CDN.
@@ -132,7 +137,7 @@ Prérequis : [Go](https://go.dev/dl/) (version de `go.mod`). Aucun CGO : la cros
 ```sh
 make test        # tests (avec détecteur de courses)
 make windows     # dist/jalon-windows-amd64.exe
-make build-all   # windows, linux, darwin × amd64, arm64
+make build-all   # windows, linux, darwin × amd64, arm64 (Node.js LTS requis : interface graphique)
 make all         # format, vet (Linux, Windows, macOS), tests, binaires
 go test -tags live -run TestLive -v ./internal/probe/   # tests contre le vrai réseau
 ```
@@ -142,7 +147,7 @@ La CI lance aussi l'exe sur Windows (diagnostic sur `127.0.0.1`, rapports, inter
 ## Contribuer
 
 - Traductions : `assets/i18n/fr.json` et `en.json` (mêmes clés et mêmes variables `{1}`, `{2}`…, vérifié par les tests).
-- Architecture : `internal/engine` (cascade + bus d'événements), `internal/probe` (env, dns, tcp, tls, http, http3, trace, captive, proxy), `internal/probe/proto` (smtp, imap, pop3, ssh, rdp, ldap, ftp, banner), `internal/verdict` (règles testées une à une), `internal/history`, `internal/report`, `internal/config`, `internal/ui/tui`, `internal/ui/web`, `internal/i18n`.
+- Architecture : `internal/engine` (cascade + bus d'événements), `internal/gui` + `frontend/` (interface graphique Wails, Svelte 5), `internal/ui/session` (logique partagée des interfaces), `internal/probe` (env, dns, tcp, tls, http, http3, trace, captive, proxy), `internal/probe/proto` (smtp, imap, pop3, ssh, rdp, ldap, ftp, banner), `internal/verdict` (règles testées une à une), `internal/history`, `internal/report`, `internal/config`, `internal/ui/tui`, `internal/ui/web`, `internal/i18n`.
 - Cadrage et décisions : [docs/STRUCTURE.md](docs/STRUCTURE.md).
 
 ## Licence
