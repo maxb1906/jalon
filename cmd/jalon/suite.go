@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 
 	"github.com/maxb1906/jalon/internal/config"
 	"github.com/maxb1906/jalon/internal/engine"
@@ -20,7 +20,7 @@ import (
 )
 
 // suiteTool implémente « jalon suite » : le contrat de la console Géomètre
-// (github.com/maxb1906/socle/suite). Aucune interface, aucune question.
+// (contrat v2, github.com/maxb1906/socle/v2/suite). Aucune interface, aucune question.
 type suiteTool struct{}
 
 // defaultSuiteTargets : cible métier par défaut quand le profil n'en donne
@@ -32,13 +32,13 @@ func (suiteTool) Manifest() suite.Manifest {
 		Tool: "jalon", Version: model.Version, Domain: "connectivite", Scope: suite.ScopeConnectivity,
 		Profiles: []suite.Profile{{
 			ID:        "rapide",
-			Label:     suite.T("Passerelle, DNS et cibles métier", "Gateway, DNS and business targets"),
+			Label:     suite.T3("Passerelle, DNS et cibles métier", "Gateway, DNS en bedrijfsdoelen", "Gateway, DNS and business targets"),
 			Admin:     suite.AdminNo,
 			Remote:    true,
 			DurationS: 45,
 			// cibles : liste (URL, hôte:port, smtp://…) ; trace : traceroute (plus long, admin pour ICMP).
 			Params:    map[string]any{"cibles": defaultSuiteTargets, "trace": false, "timeout": "5s"},
-			Footprint: suite.T("Quelques connexions sortantes vers les cibles (DNS, TCP, TLS, HTTP) ; historique dans le dossier de données.", "A few outgoing connections to the targets (DNS, TCP, TLS, HTTP); history in the data folder."),
+			Footprint: suite.T3("Quelques connexions sortantes vers les cibles (DNS, TCP, TLS, HTTP) ; historique dans le dossier de données.", "Enkele uitgaande verbindingen naar de doelen (DNS, TCP, TLS, HTTP); geschiedenis in de gegevensmap.", "A few outgoing connections to the targets (DNS, TCP, TLS, HTTP); history in the data folder."),
 		}},
 		Outputs: []string{"html", "md", "json", "txt"},
 	}
@@ -70,10 +70,7 @@ func (suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitter)
 		targets = append(targets, t)
 	}
 	cfg, _ := config.Load(req.Data)
-	l := i18n.FR
-	if req.ReportLang == "en" {
-		l = i18n.EN
-	}
+	l, _ := i18n.Parse(req.ReportLang)
 	opt := engine.DefaultOptions()
 	opt.Lang = l
 	opt.NoTrace = !req.ParamBool("trace", false)
@@ -89,12 +86,12 @@ func (suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitter)
 	eng.Bus.Subscribe(func(e engine.Event) {
 		switch e.Type {
 		case engine.EvTargetStart:
-			em.Phase("target", suite.T("Cible "+e.Raw, "Target "+e.Raw))
+			em.Phase("target", suite.T3("Cible "+e.Raw, "Doel "+e.Raw, "Target "+e.Raw))
 		case engine.EvTargetDone:
 			em.Progress(int(100 * done.Add(1) / (n + 1)))
 		}
 	})
-	em.Phase("env", suite.T("Environnement local, DNS, portail captif", "Local environment, DNS, captive portal"))
+	em.Phase("env", suite.T3("Environnement local, DNS, portail captif", "Lokale omgeving, DNS, captive portal", "Local environment, DNS, captive portal"))
 	rep := eng.Run(ctx, targets)
 	rep.ComputeExit()
 	a := &app{cfg: cfg, cfgDir: req.Data}
@@ -120,7 +117,7 @@ func suiteResult(rep *model.Report, req *suite.Request, em *suite.Emitter) *suit
 		res.Findings = append(res.Findings, f)
 		em.Finding(f)
 	}
-	both := func(m i18n.Msg) suite.Text { return suite.T(m.In(i18n.FR), m.In(i18n.EN)) }
+	both := func(m i18n.Msg) suite.Text { return suite.T3(m.In(i18n.FR), m.In(i18n.NL), m.In(i18n.EN)) }
 	// Environnement et vérifications globales.
 	type global struct {
 		id string
@@ -143,27 +140,30 @@ func suiteResult(rep *model.Report, req *suite.Request, em *suite.Emitter) *suit
 			worst = append(worst, g.b.Status)
 		}
 	}
-	var fr, en []string
+	var fr, nl, en []string
 	for _, t := range rep.Targets {
 		if t == nil {
 			continue
 		}
 		fr = append(fr, t.Target.Raw+" : "+t.Verdict.Headline.In(i18n.FR))
+		nl = append(nl, t.Target.Raw+": "+t.Verdict.Headline.In(i18n.NL))
 		en = append(en, t.Target.Raw+": "+t.Verdict.Headline.In(i18n.EN))
 		for _, f := range t.Verdict.Findings {
 			if f.Severity != model.Warn && f.Severity != model.Fail {
 				continue
 			}
 			title := both(f.Msg)
-			title.FR, title.EN = t.Target.Raw+" — "+title.FR, t.Target.Raw+" — "+title.EN
+			title.FR, title.NL, title.EN = t.Target.Raw+" — "+title.FR, t.Target.Raw+" — "+title.NL, t.Target.Raw+" — "+title.EN
 			add("JAL-"+strings.ToUpper(strings.ReplaceAll(f.Rule, "_", "-")), suiteSeverity(f.Severity), title, both(f.Advice),
 				map[string]string{"target": t.Target.Raw, "layer": f.Layer})
 		}
 	}
 	if len(fr) > 5 {
-		fr, en = append(fr[:4], fmt.Sprintf("… et %d autre(s) cible(s)", len(fr)-4)), append(en[:4], fmt.Sprintf("… and %d more target(s)", len(en)-4))
+		fr = append(fr[:4], fmt.Sprintf("… et %d autre(s) cible(s)", len(fr)-4))
+		nl = append(nl[:4], fmt.Sprintf("… en %d ander(e) doel(en)", len(nl)-4))
+		en = append(en[:4], fmt.Sprintf("… and %d more target(s)", len(en)-4))
 	}
-	res.Summary = suite.T(strings.Join(fr, "\n"), strings.Join(en, "\n"))
+	res.Summary = suite.T3(strings.Join(fr, "\n"), strings.Join(nl, "\n"), strings.Join(en, "\n"))
 	switch model.Worst(worst...) {
 	case model.Fail:
 		res.Status = suite.StatusFail

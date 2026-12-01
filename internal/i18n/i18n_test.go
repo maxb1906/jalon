@@ -16,32 +16,35 @@ func TestEmbeddedCatalogsAreComplete(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := b.Languages(); !slices.Equal(got, []string{"en", "fr"}) {
+	if got := b.Languages(); !slices.Equal(got, []string{"en", "fr", "nl"}) {
 		t.Fatalf("langues = %v", got)
 	}
-	fr, en := b.Keys("fr"), b.Keys("en")
-	if !slices.Equal(fr, en) {
-		t.Errorf("clés différentes : %d en FR, %d en EN", len(fr), len(en))
+	fr, en, nl := b.Keys("fr"), b.Keys("en"), b.Keys("nl")
+	if !slices.Equal(fr, en) || !slices.Equal(fr, nl) {
+		t.Errorf("clés différentes : %d en FR, %d en EN, %d en NL", len(fr), len(en), len(nl))
 	}
 	for _, k := range fr {
 		vf, _ := b.lookup(FR, k)
-		ve, ok := b.catalogs["en"][k]
-		if !ok {
-			t.Errorf("%s : absente en EN", k)
-			continue
-		}
-		if vf == "" || ve == "" {
-			t.Errorf("%s : traduction vide", k)
-		}
-		pf, pe := placeholder.FindAllString(vf, -1), placeholder.FindAllString(ve, -1)
+		pf := placeholder.FindAllString(vf, -1)
 		slices.Sort(pf)
-		slices.Sort(pe)
-		if !slices.Equal(pf, pe) {
-			t.Errorf("%s : variables %v en FR, %v en EN", k, pf, pe)
-		}
-		for _, s := range []string{vf, ve} {
-			if strings.Contains(s, "%s") {
-				t.Errorf("%s : ancien format %%s : %q", k, s)
+		for _, lang := range []string{"en", "nl"} {
+			ve, ok := b.catalogs[lang][k]
+			if !ok {
+				t.Errorf("%s : absente en %s", k, lang)
+				continue
+			}
+			if vf == "" || ve == "" {
+				t.Errorf("%s : traduction vide (%s)", k, lang)
+			}
+			pe := placeholder.FindAllString(ve, -1)
+			slices.Sort(pe)
+			if !slices.Equal(pf, pe) {
+				t.Errorf("%s : variables %v en FR, %v en %s", k, pf, pe, lang)
+			}
+			for _, s := range []string{vf, ve} {
+				if strings.Contains(s, "%s") {
+					t.Errorf("%s : ancien format %%s : %q", k, s)
+				}
 			}
 		}
 	}

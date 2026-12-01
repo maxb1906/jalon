@@ -1,5 +1,5 @@
-// Package i18n fournit les messages FR/EN de Jalon, lus dans les catalogues
-// JSON embarqués (assets/i18n/fr.json et en.json) par le socle commun à
+// Package i18n fournit les messages FR/NL/EN de Jalon, lus dans les catalogues
+// JSON embarqués (assets/i18n/fr.json, nl.json et en.json) par le socle commun à
 // Arpent et Aplomb (bundle.go).
 //
 // Les messages s'écrivent avec des variables positionnelles {1}, {2}… Un
@@ -18,6 +18,7 @@ type Lang string
 
 const (
 	FR Lang = "fr"
+	NL Lang = "nl"
 	EN Lang = "en"
 )
 
@@ -93,6 +94,8 @@ func Parse(s string) (Lang, bool) {
 	switch {
 	case strings.HasPrefix(s, "fr"):
 		return FR, true
+	case strings.HasPrefix(s, "nl"):
+		return NL, true
 	case strings.HasPrefix(s, "en"):
 		return EN, true
 	}

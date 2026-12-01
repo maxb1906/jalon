@@ -17,7 +17,7 @@ import (
 
 func main() {
 	dir := filepath.Join("frontend", "src", "lib", "mock")
-	for _, l := range []i18n.Lang{i18n.FR, i18n.EN} {
+	for _, l := range []i18n.Lang{i18n.FR, i18n.NL, i18n.EN} {
 		b, err := json.MarshalIndent(session.Catalog(l), "", " ")
 		if err == nil {
 			err = os.WriteFile(filepath.Join(dir, "catalog."+string(l)+".json"), b, 0o644)

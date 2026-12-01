@@ -19,7 +19,6 @@ import (
 	"time"
 
 	"github.com/mattn/go-isatty"
-
 	"github.com/maxb1906/jalon/internal/config"
 	"github.com/maxb1906/jalon/internal/engine"
 	"github.com/maxb1906/jalon/internal/history"
@@ -29,13 +28,18 @@ import (
 	"github.com/maxb1906/jalon/internal/target"
 	"github.com/maxb1906/jalon/internal/ui/tui"
 	"github.com/maxb1906/jalon/internal/ui/web"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
-// Codes de sortie : 0, 1 et 2 viennent du diagnostic (OK, avertissement,
-// échec) ; exitUsage signale une erreur d'utilisation ou d'exécution de Jalon
-// (option invalide, fichier illisible…), pour qu'un script ne la confonde pas
-// avec un diagnostic en échec.
-const exitUsage = 3
+// Codes de sortie (contrat v2 des suites) : 0, 1 et 2 viennent du
+// diagnostic (OK, avertissement, échec) ; exitError (3) signale une erreur
+// d'exécution de Jalon (fichier illisible, historique inaccessible…) et
+// exitUsage (7) une mauvaise utilisation (option ou cible invalide), pour
+// qu'un script ne les confonde pas avec un diagnostic en échec.
+const (
+	exitError = suite.ExitError
+	exitUsage = suite.ExitUsage
+)
 
 // reportFormats sont les formats acceptés par --format.
 var reportFormats = []string{"html", "md", "json", "ticket"}
@@ -372,7 +376,7 @@ func run(args []string, dc bool, stdout, stderr io.Writer) int {
 			f, err := os.Open(o.file)
 			if err != nil {
 				fmt.Fprintln(stderr, err)
-				return exitUsage
+				return exitError
 			}
 			defer f.Close()
 			r = f
@@ -380,7 +384,7 @@ func run(args []string, dc bool, stdout, stderr io.Writer) int {
 		list, err := target.ReadList(r)
 		if err != nil {
 			fmt.Fprintln(stderr, err)
-			return exitUsage
+			return exitError
 		}
 		raws = append(raws, list...)
 	}
@@ -438,7 +442,7 @@ func run(args []string, dc bool, stdout, stderr io.Writer) int {
 			d, err := a.dataDir()
 			if err != nil {
 				fmt.Fprintln(stderr, err)
-				return exitUsage
+				return exitError
 			}
 			dir = config.ReportsDir(d)
 		}
@@ -448,7 +452,7 @@ func run(args []string, dc bool, stdout, stderr io.Writer) int {
 		paths, err := writeReports(&cp, formats, dir, o.output)
 		if err != nil {
 			fmt.Fprintln(stderr, err)
-			return exitUsage
+			return exitError
 		}
 		for _, p := range paths {
 			fmt.Fprintln(stderr, i18n.T(l, "cli.report_written", p))
@@ -644,7 +648,7 @@ func cmdHistory(a *app, args []string, stdout, stderr io.Writer) int {
 	store, err := a.openStore()
 	if err != nil {
 		fmt.Fprintln(stderr, err)
-		return exitUsage
+		return exitError
 	}
 	if len(args) > 0 && args[0] == "purge" {
 		age := 30 * 24 * time.Hour

@@ -28,7 +28,7 @@ func runGUI(a *app, o cliOpts, opt engine.Options, store *history.Store, l i18n.
 	if err := gui.Available(assets); err != nil {
 		if o.guiSmoke {
 			fmt.Fprintln(stderr, err)
-			return exitUsage
+			return exitError
 		}
 		key := "gui.fallback_web"
 		switch {
@@ -53,7 +53,7 @@ func runGUI(a *app, o cliOpts, opt engine.Options, store *history.Store, l i18n.
 	}
 	if err := gui.Run(app, gui.RunOptions{Assets: assets, Title: "Jalon", DataDir: dataDir, Smoke: o.guiSmoke, SmokeTimeout: 90 * time.Second}); err != nil {
 		fmt.Fprintln(stderr, err)
-		return exitUsage
+		return exitError
 	}
 	return 0
 }
