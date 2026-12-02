@@ -5,6 +5,8 @@
 [![CI](https://github.com/maxb1906/jalon/actions/workflows/ci.yml/badge.svg)](https://github.com/maxb1906/jalon/actions/workflows/ci.yml)
 [![Licence : GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue.svg)](LICENSE)
 
+> **Suite [Casse](https://github.com/maxb1906/casse)** — suite de dépannage — impression, périphériques, écrans, connectivité, trafic, matériel, lenteurs (anciennement dans Géomètre). Piloté par la console `casse.exe` (profil « Réseau / Internet ne marche pas ») ; reste utilisable seul. Contrat commun des suites : [socle v2](https://github.com/maxb1906/socle/blob/main/CONTRACT.md).
+
 **Diagnostic de connectivité et traceroute applicatif, couche par couche.** Un seul exécutable portable, sans installation : on lui donne une ou plusieurs cibles (`https://exemple.be`, `smtp://mail.exemple.be`, `10.0.0.5:3389`…) et il déroule une cascade de tests jusqu'à dire **où ça casse**, en langage support.
 
 Même famille qu'[Arpent](https://github.com/maxb1906/arpent) (audit réseau) et [Aplomb](https://github.com/maxb1906/aplomb) (audit Windows) : exe portable, lecture seule, rapports exportables.

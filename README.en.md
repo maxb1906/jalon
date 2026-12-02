@@ -5,6 +5,8 @@
 [![CI](https://github.com/maxb1906/jalon/actions/workflows/ci.yml/badge.svg)](https://github.com/maxb1906/jalon/actions/workflows/ci.yml)
 [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue.svg)](LICENSE)
 
+> **[Casse](https://github.com/maxb1906/casse) suite** — troubleshooting suite — printing, peripherals, displays, connectivity, traffic, hardware, slowness (formerly in Géomètre). Driven by the `casse.exe` console (“Network / the Internet is down” profile); still usable on its own. Common suite contract: [socle v2](https://github.com/maxb1906/socle/blob/main/CONTRACT.md).
+
 **Layer-by-layer connectivity diagnosis and application traceroute.** A single portable executable, nothing to install: give it one or more targets (`https://example.com`, `smtp://mail.example.com`, `10.0.0.5:3389`…) and it runs a cascade of tests until it can tell **where it breaks**, in plain support language.
 
 Same family as [Arpent](https://github.com/maxb1906/arpent) (network audit) and [Aplomb](https://github.com/maxb1906/aplomb) (Windows audit): portable executable, read-only, exportable reports.
