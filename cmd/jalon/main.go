@@ -172,6 +172,23 @@ func parseInterleaved(fs *flag.FlagSet, args []string) ([]string, error) {
 	}
 }
 
+// ownFlagsCommand renvoie l'indice de « peer » ou « throughput » s'ils sont
+// la commande (précédés seulement de --lang), sinon -1.
+func ownFlagsCommand(args []string) int {
+	for i := 0; i < len(args); i++ {
+		switch a := args[i]; {
+		case a == "peer" || a == "throughput":
+			return i
+		case a == "--lang" || a == "-lang":
+			i++
+		case strings.HasPrefix(a, "--lang=") || strings.HasPrefix(a, "-lang="):
+		default:
+			return -1
+		}
+	}
+	return -1
+}
+
 // langFromArgs repère --lang avant l'analyse complète (pour l'aide).
 func langFromArgs(args []string) i18n.Lang {
 	for i, a := range args {
@@ -256,6 +273,14 @@ func (a *app) decorate(rep *model.Report) {
 
 func run(args []string, dc bool, stdout, stderr io.Writer) int {
 	l := langFromArgs(args)
+	// peer et throughput ont leurs propres options : aiguillés avant l'analyse globale.
+	if i := ownFlagsCommand(args); i >= 0 {
+		a := &app{l: l, stderr: stderr}
+		if args[i] == "peer" {
+			return cmdPeer(a, args[i+1:], stdout, stderr)
+		}
+		return cmdThroughput(a, args[i+1:], stdout, stderr)
+	}
 	var o cliOpts
 	fs := newFlagSet(&o, l, stderr)
 	pos, err := parseInterleaved(fs, args)
@@ -300,6 +325,8 @@ func run(args []string, dc bool, stdout, stderr io.Writer) int {
 			return cmdHistory(a, pos[1:], stdout, stderr)
 		case "diff":
 			return cmdDiff(a, pos[1:], stdout, stderr)
+		case "poste":
+			return cmdPoste(a, pos[1:], stdout, stderr)
 		case "version":
 			fmt.Fprintf(stdout, "jalon %s\n", model.Version)
 			return 0

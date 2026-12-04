@@ -39,6 +39,12 @@ func (suiteTool) Manifest() suite.Manifest {
 			// cibles : liste (URL, hôte:port, smtp://…) ; trace : traceroute (plus long, admin pour ICMP).
 			Params:    map[string]any{"cibles": defaultSuiteTargets, "trace": false, "timeout": "5s"},
 			Footprint: suite.T3("Quelques connexions sortantes vers les cibles (DNS, TCP, TLS, HTTP) ; historique dans le dossier de données.", "Enkele uitgaande verbindingen naar de doelen (DNS, TCP, TLS, HTTP); geschiedenis in de gegevensmap.", "A few outgoing connections to the targets (DNS, TCP, TLS, HTTP); history in the data folder."),
+		}, {
+			ID:        "poste",
+			Label:     suite.T3("Lien local : Wi-Fi, VPN, 802.1X", "Lokale verbinding: wifi, VPN, 802.1X", "Local link: Wi-Fi, VPN, 802.1X"),
+			Admin:     suite.AdminNo,
+			DurationS: 15,
+			Footprint: suite.T3("Lecture seule : netsh wlan/lan/interface (affichage), registre des cartes réseau, journaux WLAN-AutoConfig et Wired-AutoConfig ; aucune connexion réseau.", "Alleen lezen: netsh wlan/lan/interface (weergave), register van netwerkkaarten, logboeken WLAN-AutoConfig en Wired-AutoConfig; geen netwerkverbinding.", "Read-only: netsh wlan/lan/interface (show), network adapter registry, WLAN-AutoConfig and Wired-AutoConfig logs; no network connection."),
 		}},
 		Outputs: []string{"html", "md", "json", "txt"},
 	}
@@ -55,6 +61,9 @@ func suiteSeverity(s model.Status) suite.Severity {
 }
 
 func (suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitter) (*suite.Result, error) {
+	if req.Profile == "poste" {
+		return suitePoste(ctx, req, em)
+	}
 	raws := req.ParamList("cibles")
 	if len(raws) == 0 {
 		for _, t := range defaultSuiteTargets {
