@@ -144,6 +144,7 @@
           <button class:on={i18n.lang === 'fr'} onclick={() => setLang('fr')}>FR</button>
           <button class:on={i18n.lang === 'nl'} onclick={() => setLang('nl')}>NL</button>
           <button class:on={i18n.lang === 'en'} onclick={() => setLang('en')}>EN</button>
+          <button class:on={i18n.lang === 'de'} onclick={() => setLang('de')}>DE</button>
         </div>
       </div>
     </header>

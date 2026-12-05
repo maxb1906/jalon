@@ -26,7 +26,7 @@ export function t(key: string, ...args: (string | number)[]): string {
 export function fmtDate(iso: string): string {
   const d = new Date(iso)
   if (isNaN(d.getTime())) return iso
-  return d.toLocaleString(i18n.lang === 'en' ? 'en-GB' : i18n.lang === 'nl' ? 'nl-BE' : 'fr-BE', { dateStyle: 'short', timeStyle: 'medium' })
+  return d.toLocaleString(i18n.lang === 'en' ? 'en-GB' : i18n.lang === 'nl' ? 'nl-BE' : i18n.lang === 'de' ? 'de-BE' : 'fr-BE', { dateStyle: 'short', timeStyle: 'medium' })
 }
 
 export function ms(v: number | undefined): string {

@@ -44,9 +44,9 @@ func TestRunErrors(t *testing.T) {
 	for _, args := range [][]string{
 		{"--trace-mode", "x", "a.test"},
 		{"--no-history", "gopher://x"},
-		{"--lang", "de"},
+		{"--lang", "es"},
 		{"--no-history", "--format", "pdf", "a.test"},
-		{"--no-history", "--report-lang", "de", "a.test"},
+		{"--no-history", "--report-lang", "es", "a.test"},
 		{"--no-history", "--format", "html,md", "-o", "x.html", "a.test"},
 		{"--option-inconnue"},
 		{"diff", "un-seul-id"},

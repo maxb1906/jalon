@@ -1,5 +1,5 @@
-// Package i18n fournit les messages FR/NL/EN de Jalon, lus dans les catalogues
-// JSON embarqués (assets/i18n/fr.json, nl.json et en.json) par le socle commun à
+// Package i18n fournit les messages FR/NL/EN/DE de Jalon, lus dans les catalogues
+// JSON embarqués (assets/i18n/fr.json, nl.json, en.json et de.json) par le socle commun à
 // Arpent et Aplomb (bundle.go).
 //
 // Les messages s'écrivent avec des variables positionnelles {1}, {2}… Un
@@ -20,6 +20,7 @@ const (
 	FR Lang = "fr"
 	NL Lang = "nl"
 	EN Lang = "en"
+	DE Lang = "de"
 )
 
 // Msg est un message traduisible : une clé de catalogue et ses arguments
@@ -56,10 +57,16 @@ func bundle() *Bundle {
 	return b
 }
 
-// lookup cherche une clé dans la langue demandée puis dans la langue de repli.
+// lookup cherche une clé dans la langue demandée puis dans la langue de repli
+// (l'allemand passe d'abord par l'anglais).
 func (b *Bundle) lookup(l Lang, key string) (string, bool) {
 	if s, ok := b.catalogs[string(l)][key]; ok {
 		return s, true
+	}
+	if l == DE {
+		if s, ok := b.catalogs[string(EN)][key]; ok {
+			return s, true
+		}
 	}
 	s, ok := b.catalogs[Fallback][key]
 	return s, ok
@@ -98,6 +105,8 @@ func Parse(s string) (Lang, bool) {
 		return NL, true
 	case strings.HasPrefix(s, "en"):
 		return EN, true
+	case strings.HasPrefix(s, "de"):
+		return DE, true
 	}
 	return FR, false
 }

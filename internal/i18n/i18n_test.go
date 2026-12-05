@@ -16,18 +16,18 @@ func TestEmbeddedCatalogsAreComplete(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := b.Languages(); !slices.Equal(got, []string{"en", "fr", "nl"}) {
+	if got := b.Languages(); !slices.Equal(got, []string{"de", "en", "fr", "nl"}) {
 		t.Fatalf("langues = %v", got)
 	}
-	fr, en, nl := b.Keys("fr"), b.Keys("en"), b.Keys("nl")
-	if !slices.Equal(fr, en) || !slices.Equal(fr, nl) {
-		t.Errorf("clés différentes : %d en FR, %d en EN, %d en NL", len(fr), len(en), len(nl))
+	fr, en, nl, de := b.Keys("fr"), b.Keys("en"), b.Keys("nl"), b.Keys("de")
+	if !slices.Equal(fr, en) || !slices.Equal(fr, nl) || !slices.Equal(fr, de) {
+		t.Errorf("clés différentes : %d en FR, %d en EN, %d en NL, %d en DE", len(fr), len(en), len(nl), len(de))
 	}
 	for _, k := range fr {
 		vf, _ := b.lookup(FR, k)
 		pf := placeholder.FindAllString(vf, -1)
 		slices.Sort(pf)
-		for _, lang := range []string{"en", "nl"} {
+		for _, lang := range []string{"en", "nl", "de"} {
 			ve, ok := b.catalogs[lang][k]
 			if !ok {
 				t.Errorf("%s : absente en %s", k, lang)
@@ -85,7 +85,14 @@ func TestParseDetect(t *testing.T) {
 	t.Setenv("LC_ALL", "")
 	t.Setenv("LC_MESSAGES", "")
 	t.Setenv("LANG", "de_DE.UTF-8")
+	if Detect() != DE {
+		t.Error("de → de")
+	}
+	t.Setenv("LANG", "es_ES.UTF-8")
 	if Detect() != EN {
-		t.Error("de → en")
+		t.Error("es → en")
+	}
+	if T(DE, "status.fail") != "Fehler" {
+		t.Errorf("allemand : %q", T(DE, "status.fail"))
 	}
 }
