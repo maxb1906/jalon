@@ -8,7 +8,7 @@ require (
 	github.com/go-asn1-ber/asn1-ber v1.5.8
 	github.com/go-ldap/ldap/v3 v3.4.15
 	github.com/mattn/go-isatty v0.0.22
-	github.com/maxb1906/socle/v2 v2.0.0
+	github.com/maxb1906/socle/v2 v2.1.0
 	github.com/miekg/dns v1.1.73
 	github.com/quic-go/quic-go v0.66.0
 	github.com/tc-hib/winres v0.3.1
